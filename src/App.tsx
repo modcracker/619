@@ -1,0 +1,217 @@
+import { useEffect, useState } from "react";
+import Hero from "./components/Hero";
+import HistorySection from "./components/HistorySection";
+import NeighborhoodGrid from "./components/NeighborhoodGrid";
+import CultureSection from "./components/CultureSection";
+import FamousSection from "./components/FamousSection";
+import FAQSection from "./components/FAQSection";
+import ForSaleCTA from "./components/ForSaleCTA";
+import LocationPage from "./components/LocationPage";
+import SEOInspector from "./components/SEOInspector";
+import { LOCATIONS } from "./lib/locations";
+import { getSEOData } from "./lib/seo";
+import { Anchor, ArrowUp, ShieldAlert } from "lucide-react";
+
+export default function App() {
+  const [currentPath, setCurrentPath] = useState(window.location.pathname);
+
+  // Custom navigation handler to process spa client routing
+  const onNavigate = (path: string) => {
+    window.history.pushState(null, "", path);
+    setCurrentPath(path);
+  };
+
+  // Synchronize path back state
+  useEffect(() => {
+    const handlePopState = () => {
+      setCurrentPath(window.location.pathname);
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  // Inject SEO metadata tags, canonical keys, list items and structured JSON-LD on route shift
+  useEffect(() => {
+    const seo = getSEOData(currentPath);
+
+    // Apply main document title
+    document.title = seo.title;
+
+    // Manage metatag Description
+    let metaDesc = document.querySelector('meta[name="description"]');
+    if (!metaDesc) {
+      metaDesc = document.createElement("meta");
+      metaDesc.setAttribute("name", "description");
+      document.head.appendChild(metaDesc);
+    }
+    metaDesc.setAttribute("content", seo.description);
+
+    // Manage metatag Keywords
+    let metaKeywords = document.querySelector('meta[name="keywords"]');
+    if (!metaKeywords) {
+      metaKeywords = document.createElement("meta");
+      metaKeywords.setAttribute("name", "keywords");
+      document.head.appendChild(metaKeywords);
+    }
+    metaKeywords.setAttribute("content", seo.keywords);
+
+    // Manage Canonical Link tag dynamically to avoid search engine crawler confusion
+    let canonicalLink = document.querySelector('link[rel="canonical"]');
+    if (!canonicalLink) {
+      canonicalLink = document.createElement("link");
+      canonicalLink.setAttribute("rel", "canonical");
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.setAttribute("href", seo.canonicalUrl);
+
+    // Manage JSON-LD Structured Data Schema injections
+    let schemaScript = document.getElementById("jsonld-schema");
+    if (!schemaScript) {
+      schemaScript = document.createElement("script");
+      schemaScript.setAttribute("id", "jsonld-schema");
+      schemaScript.setAttribute("type", "application/ld+json");
+      document.head.appendChild(schemaScript);
+    }
+    schemaScript.textContent = JSON.stringify(seo.schema);
+
+    // Also update OpenGraph dynamic fields based on Active SEO
+    let ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute("content", seo.title);
+
+    let ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) ogDesc.setAttribute("content", seo.description);
+
+    let ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.setAttribute("content", seo.canonicalUrl);
+
+  }, [currentPath]);
+
+  useEffect(() => {
+    // OpenGraph Tags Setup
+    const ogTags = [
+      { property: "og:site_name", content: "619.me" },
+      { property: "og:locale", content: "en_US" },
+      { property: "og:type", content: "website" }
+    ];
+
+    ogTags.forEach((tagDef) => {
+      let elem = document.querySelector(`meta[property="${tagDef.property}"]`);
+      if (!elem) {
+        elem = document.createElement("meta");
+        elem.setAttribute("property", tagDef.property);
+        document.head.appendChild(elem);
+      }
+      elem.setAttribute("content", tagDef.content);
+    });
+
+  }, []);
+
+  const cleanPath = currentPath.replace(/^\//, "");
+  const isLocationPage = cleanPath && LOCATIONS[cleanPath];
+
+  return (
+    <>
+      {isLocationPage ? (
+        <LocationPage slug={cleanPath} onNavigate={onNavigate} />
+      ) : (
+        <div className="min-h-screen bg-navy-night text-warm-sand flex flex-col selection:bg-burnt-coral selection:text-navy-night overflow-x-hidden antialiased">
+      
+      {/* 1. Hero banner with SVG wave system */}
+      <Hero />
+
+      {/* Main Container for structural page layouts */}
+      <main className="flex-grow">
+        
+        {/* 2. History Section - 1984 original split details */}
+        <HistorySection />
+
+        {/* 3. Interactive Neighborhood CSS Grid (15+ items) */}
+        <NeighborhoodGrid onNavigate={onNavigate} />
+
+        {/* 4. Culture section detailing slang & tattoos */}
+        <CultureSection />
+
+        {/* 5. Famous 619 representatives */}
+        <FamousSection />
+
+        {/* 6. Pure CSS Details/Summary FAQ section with JSON-LD schemas */}
+        <FAQSection />
+
+        {/* 7. For Sale Pitch Deck Card Slide */}
+        <ForSaleCTA />
+
+      </main>
+
+      {/* Dynamic Footer with local references */}
+      <footer className="bg-[#061426] text-warm-sand/55 py-12 px-6 border-t border-burnt-coral/20 text-xs text-center relative z-10">
+        
+        <div className="max-w-4xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+          
+          <div className="flex items-center space-x-2">
+            <Anchor className="h-4 w-4 text-burnt-coral" />
+            <span className="font-display text-xl text-burnt-coral tracking-wider">619.ME</span>
+            <span className="text-warm-sand/20 font-light">|</span>
+            <span className="font-sans font-light text-[11px] uppercase tracking-widest text-[#F5F0E8]/40">
+              San Diego Area Code Resource
+            </span>
+          </div>
+
+          <p className="text-[11px] leading-relaxed font-light font-sans max-w-sm md:text-right">
+            Made with genuine San Diego heart. Dedicated to the murals of Logan Heights, the historic sands of Coronado, and the local creators making 619 more than a phone code.
+          </p>
+
+        </div>
+
+        {/* 619 Regional Landing Nodes Map */}
+        <div className="max-w-4xl mx-auto mt-6 pt-4 border-t border-burnt-coral/10 text-center">
+          <p className="text-[9px] uppercase tracking-widest text-[#E05C2A]/70 mb-3 font-mono">Premium Regional Authority Nodes (For Sale):</p>
+          <div className="flex flex-wrap justify-center gap-x-3 gap-y-1.5 text-[10px] font-mono uppercase tracking-widest max-w-2xl mx-auto">
+            {Object.entries(LOCATIONS).map(([key, data], idx) => (
+              <span key={key} className="flex items-center">
+                <button 
+                  onClick={() => {
+                    window.scrollTo({ top: 0, behavior: "instant" });
+                    onNavigate(`/${key}`);
+                  }} 
+                  className="text-warm-sand/55 hover:text-burnt-coral transition-colors cursor-pointer"
+                >
+                  {data.name} 619
+                </button>
+                {idx < Object.keys(LOCATIONS).length - 1 && (
+                  <span className="text-burnt-coral/20 ml-3">•</span>
+                )}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="max-w-4xl mx-auto mt-6 pt-6 border-t border-burnt-coral/5 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] uppercase tracking-widest text-warm-sand/30 font-mono">
+          <p>© {new Date().getFullYear()} 619.ME. All local rights reserved. • <a href="https://feelize.com/start" target="_blank" rel="noopener noreferrer" className="hover:text-burnt-coral underline decoration-burnt-coral/30 hover:decoration-burnt-coral transition-all">Design by Feelize</a></p>
+          <div className="flex space-x-6">
+            <a href="#history" className="hover:text-burnt-coral transition-colors">History</a>
+            <a href="#neighborhoods" className="hover:text-burnt-coral transition-colors">Neighborhoods</a>
+            <a href="#culture" className="hover:text-burnt-coral transition-colors">Slang</a>
+            <a href="#faq" className="hover:text-burnt-coral transition-colors">FAQ</a>
+            <a href="https://www.godaddy.com/domainsearch/find?domainToCheck=619.me" target="_blank" rel="noopener noreferrer" className="hover:text-burnt-coral transition-colors">Acquire Asset</a>
+          </div>
+        </div>
+
+        {/* Silent Scroll to top hook */}
+        <div className="mt-8">
+          <button 
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="p-2 border border-burnt-coral/10 hover:border-burnt-coral hover:text-burnt-coral text-warm-sand/40 rounded transition-all cursor-pointer"
+            aria-label="Scroll to top"
+          >
+            <ArrowUp className="h-4 w-4 mx-auto" />
+          </button>
+        </div>
+
+      </footer>
+
+        </div>
+      )}
+      <SEOInspector currentPath={currentPath} />
+    </>
+  );
+}

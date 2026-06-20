@@ -1,0 +1,82 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bebas Neue", sans-serif;
+
+  --color-navy-night: #0B1F3A;
+  --color-warm-sand: #F5F0E8;
+  --color-burnt-coral: #E05C2A;
+  --color-marine-blue: #4A9EBF;
+}
+
+/* Custom CSS animations and smooth scrolls */
+html {
+  scroll-behavior: smooth;
+  background-color: #0B1F3A;
+  color: #F5F0E8;
+  font-family: var(--font-sans);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* 619 clip path fill animation */
+@keyframes fillText {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0% 0 0);
+  }
+}
+
+.animate-text-fill {
+  animation: fillText 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Wave loop animation */
+@keyframes waveFlow {
+  0% {
+    transform: translate(-50%, 0) scaleY(0.8);
+  }
+  50% {
+    transform: translate(-30%, 15px) scaleY(1.0);
+  }
+  100% {
+    transform: translate(-50%, 0) scaleY(0.8);
+  }
+}
+
+.animate-wave {
+  animation: waveFlow 18s ease-in-out infinite;
+}
+
+/* Custom fade effects */
+.fade-in-section {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fade-in-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-text-fill {
+    animation: none !important;
+    clip-path: none !important;
+  }
+  .animate-wave {
+    animation: none !important;
+  }
+  .fade-in-section {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

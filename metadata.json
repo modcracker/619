@@ -1,0 +1,6 @@
+{
+  "name": "619.me - San Diego Area Code Identity",
+  "description": "The definitive resource for the 619 original San Diego area code: history since 1984, local culture, neighborhoods, and community identity.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
