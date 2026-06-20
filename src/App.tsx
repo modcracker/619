@@ -7,13 +7,14 @@ import FamousSection from "./components/FamousSection";
 import FAQSection from "./components/FAQSection";
 import ForSaleCTA from "./components/ForSaleCTA";
 import LocationPage from "./components/LocationPage";
-import SEOInspector from "./components/SEOInspector";
+import BuyDomainFloatingBadge from "./components/BuyDomainFloatingBadge";
 import { LOCATIONS } from "./lib/locations";
 import { getSEOData } from "./lib/seo";
 import { Anchor, ArrowUp, ShieldAlert } from "lucide-react";
 
 export default function App() {
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
+  const seo = getSEOData(currentPath);
 
   // Custom navigation handler to process spa client routing
   const onNavigate = (path: string) => {
@@ -32,8 +33,6 @@ export default function App() {
 
   // Inject SEO metadata tags, canonical keys, list items and structured JSON-LD on route shift
   useEffect(() => {
-    const seo = getSEOData(currentPath);
-
     // Apply main document title
     document.title = seo.title;
 
@@ -196,6 +195,62 @@ export default function App() {
           </div>
         </div>
 
+        {/* Dynamic Search Index Integrity Metadata Specifications (Simply in the Footer) */}
+        <div className="max-w-4xl mx-auto mt-8 pt-6 border-t border-burnt-coral/10 text-left space-y-4">
+          <details className="group border border-burnt-coral/10 rounded bg-navy-night/30 overflow-hidden transition-all duration-300">
+            <summary className="px-4 py-3 text-[10px] uppercase font-mono tracking-widest text-[#E05C2A] cursor-pointer hover:bg-burnt-coral/5 flex items-center justify-between transition-colors list-none select-none">
+              <span className="flex items-center space-x-2">
+                <ShieldAlert className="h-3.5 w-3.5 text-burnt-coral" />
+                <span className="font-bold">Google Bot Indexing Signals &amp; SEO Registry</span>
+              </span>
+              <span className="text-[9px] text-warm-sand/30 font-light group-open:rotate-180 transition-transform duration-300">▼</span>
+            </summary>
+            
+            <div className="p-4 border-t border-burnt-coral/5 text-[11px] font-sans leading-relaxed text-warm-sand/70 space-y-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <span className="text-[9px] uppercase font-mono text-burnt-coral/40 block mb-1">Canonical Document Title</span>
+                  <div className="p-2.5 bg-black/30 rounded border border-burnt-coral/5 text-xs text-warm-sand font-mono">{seo.title}</div>
+                </div>
+                <div>
+                  <span className="text-[9px] uppercase font-mono text-burnt-coral/40 block mb-1">Canonical Index URL Link</span>
+                  <div className="p-2.5 bg-black/30 rounded border border-burnt-coral/5 text-xs text-[#E05C2A] font-mono">{seo.canonicalUrl}</div>
+                </div>
+              </div>
+
+              <div>
+                <span className="text-[9px] uppercase font-mono text-burnt-coral/40 block mb-1">Active meta description Content</span>
+                <div className="p-2.5 bg-black/30 rounded border border-burnt-coral/5 text-xs font-light">{seo.description}</div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="md:col-span-2">
+                  <span className="text-[9px] uppercase font-mono text-burnt-coral/40 block mb-1">Indexed Keywords Array</span>
+                  <div className="p-2.5 bg-black/30 rounded border border-burnt-coral/5 text-xs font-light">{seo.keywords}</div>
+                </div>
+                <div>
+                  <span className="text-[9px] uppercase font-mono text-burnt-coral/40 block mb-1">Dynamic Crawl Sources</span>
+                  <div className="p-2.5 bg-black/30 rounded border border-burnt-coral/5 text-xs font-mono flex flex-col space-y-1 text-center justify-center">
+                    <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="text-burnt-coral hover:underline">/sitemap.xml →</a>
+                    <a href="/robots.txt" target="_blank" rel="noopener noreferrer" className="text-burnt-coral hover:underline">/robots.txt →</a>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <details className="group/schema">
+                  <summary className="text-[9px] uppercase font-mono text-burnt-coral/40 hover:text-burnt-coral cursor-pointer block mb-1 list-none flex items-center space-x-1.5 select-none">
+                    <span>▶ Click to view active JSON-LD Schema Snippet</span>
+                  </summary>
+                  <pre className="mt-2 p-3 bg-black/50 border border-burnt-coral/10 rounded text-[9px] font-mono text-amber-100/80 overflow-x-auto leading-normal select-text">
+                    {JSON.stringify(seo.schema, null, 2)}
+                  </pre>
+                </details>
+              </div>
+            </div>
+          </details>
+        </div>
+
         {/* Silent Scroll to top hook */}
         <div className="mt-8">
           <button 
@@ -211,7 +266,7 @@ export default function App() {
 
         </div>
       )}
-      <SEOInspector currentPath={currentPath} />
+      <BuyDomainFloatingBadge currentPath={currentPath} />
     </>
   );
 }

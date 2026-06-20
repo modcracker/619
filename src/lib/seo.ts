@@ -27,7 +27,7 @@ const HOME_FAQS = [
 ];
 
 export function getSEOData(path: string): SEOData {
-  const cleanPath = path.replace(/^\//, "");
+  const cleanPath = path.split("?")[0].split("#")[0].replace(/^\//, "");
   const location = LOCATIONS[cleanPath];
 
   if (location) {

@@ -3,10 +3,88 @@ import path from "path";
 import fs from "fs";
 import { createServer as createViteServer } from "vite";
 import { LOCATIONS } from "./src/lib/locations";
+import { getSEOData } from "./src/lib/seo";
+
+// Bulletproof search engine index booster helper (Inject static tags, titles, desc, schema on server-load)
+function injectMetadata(html: string, urlPath: string): string {
+  const seo = getSEOData(urlPath);
+  let modified = html;
+  
+  // Replace title safely
+  if (/<title>[^]*?<\/title>/i.test(modified)) {
+    modified = modified.replace(/<title>[^]*?<\/title>/i, `<title>${seo.title}</title>`);
+  } else {
+    modified = modified.replace(/<\/head>/i, `  <title>${seo.title}</title>\n</head>`);
+  }
+  
+  // Replace description safely
+  if (/<meta\s+name="description"\s+content="[^]*?"\s*\/?>/i.test(modified)) {
+    modified = modified.replace(/<meta\s+name="description"\s+content="[^]*?"\s*\/?>/i, `<meta name="description" content="${seo.description}" />`);
+  } else {
+    modified = modified.replace(/<\/head>/i, `  <meta name="description" content="${seo.description}" />\n</head>`);
+  }
+  
+  // Replace keywords safely
+  if (/<meta\s+name="keywords"\s+content="[^]*?"\s*\/?>/i.test(modified)) {
+    modified = modified.replace(/<meta\s+name="keywords"\s+content="[^]*?"\s*\/?>/i, `<meta name="keywords" content="${seo.keywords}" />`);
+  } else {
+    modified = modified.replace(/<\/head>/i, `  <meta name="keywords" content="${seo.keywords}" />\n</head>`);
+  }
+  
+  // Replace canonical URL safely
+  if (/<link\s+rel="canonical"\s+href="[^]*?"\s*\/?>/i.test(modified)) {
+    modified = modified.replace(/<link\s+rel="canonical"\s+href="[^]*?"\s*\/?>/i, `<link rel="canonical" href="${seo.canonicalUrl}" />`);
+  } else {
+    modified = modified.replace(/<\/head>/i, `  <link rel="canonical" href="${seo.canonicalUrl}" />\n</head>`);
+  }
+  
+  // Replace OpenGraph Title safely
+  if (/<meta\s+property="og:title"\s+content="[^]*?"\s*\/?>/i.test(modified)) {
+    modified = modified.replace(/<meta\s+property="og:title"\s+content="[^]*?"\s*\/?>/i, `<meta property="og:title" content="${seo.title}" />`);
+  } else {
+    modified = modified.replace(/<\/head>/i, `  <meta property="og:title" content="${seo.title}" />\n</head>`);
+  }
+  
+  // Replace OpenGraph Description safely
+  if (/<meta\s+property="og:description"\s+content="[^]*?"\s*\/?>/i.test(modified)) {
+    modified = modified.replace(/<meta\s+property="og:description"\s+content="[^]*?"\s*\/?>/i, `<meta property="og:description" content="${seo.description}" />`);
+  } else {
+    modified = modified.replace(/<\/head>/i, `  <meta property="og:description" content="${seo.description}" />\n</head>`);
+  }
+  
+  // Replace OpenGraph URL safely
+  if (/<meta\s+property="og:url"\s+content="[^]*?"\s*\/?>/i.test(modified)) {
+    modified = modified.replace(/<meta\s+property="og:url"\s+content="[^]*?"\s*\/?>/i, `<meta property="og:url" content="${seo.canonicalUrl}" />`);
+  } else {
+    modified = modified.replace(/<\/head>/i, `  <meta property="og:url" content="${seo.canonicalUrl}" />\n</head>`);
+  }
+  
+  // Inject JSON-LD Schema block right before the closing head
+  const schemaScript = `  <script id="jsonld-schema" type="application/ld+json">\n  ${JSON.stringify(seo.schema, null, 2)}\n  </script>\n</head>`;
+  modified = modified.replace(/<\/head>/i, schemaScript);
+  
+  return modified;
+}
 
 async function startServer() {
   const app = express();
   const PORT = 3000;
+
+  // Trust proxy so Express correctly detects original protocol/security on cloud environments
+  app.set("trust proxy", true);
+
+  // Canonical Host and Protocol Redirection for Production SEO
+  app.use((req, res, next) => {
+    const host = req.headers.host || "";
+    const isWww = host.startsWith("www.619.me");
+    const isHttp = req.protocol === "http" || req.headers["x-forwarded-proto"] === "http";
+
+    if (isWww || (host === "619.me" && isHttp)) {
+      // Redirect 301 to the secure non-www canonical domain
+      return res.redirect(301, `https://619.me${req.originalUrl}`);
+    }
+    next();
+  });
 
   // Web Crawler SEO: Dynamic Sitemap route
   app.get("/sitemap.xml", (req, res) => {
@@ -34,42 +112,6 @@ async function startServer() {
     <priority>1.0</priority>
   </url>
 ${urlsXml}
-  <url>
-    <loc>https://619.me/#history</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://619.me/#neighborhoods</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://619.me/#culture</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://619.me/#famous</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://619.me/#faq</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://619.me/#inquire</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
 </urlset>`;
     res.send(sitemapXml);
   });
@@ -97,7 +139,8 @@ ${urlsXml}
       try {
         let template = fs.readFileSync(path.resolve(process.cwd(), "index.html"), "utf-8");
         template = await vite.transformIndexHtml(url, template);
-        res.status(200).set({ "Content-Type": "text/html" }).end(template);
+        const html = injectMetadata(template, url);
+        res.status(200).set({ "Content-Type": "text/html" }).end(html);
       } catch (e) {
         vite.ssrFixStacktrace(e as Error);
         next(e);
@@ -105,9 +148,32 @@ ${urlsXml}
     });
   } else {
     const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+    // Mount static items except main index.html to avoid bypassing injection rules
+    app.use(express.static(distPath, { index: false }));
+
+    // Memory-cached dynamic HTML injector
+    let cachedIndex = "";
+    try {
+      cachedIndex = fs.readFileSync(path.join(distPath, "index.html"), "utf-8");
+    } catch (e) {
+      console.warn("Index HTML loading failed; will retry on request load.");
+    }
+
+    app.get('*', (req, res, next) => {
+      const url = req.originalUrl;
+      if (url.startsWith("/api") || url.includes(".")) {
+        return next();
+      }
+      try {
+        if (!cachedIndex) {
+          cachedIndex = fs.readFileSync(path.join(distPath, "index.html"), "utf-8");
+        }
+        const html = injectMetadata(cachedIndex, url);
+        res.status(200).set({ "Content-Type": "text/html" }).send(html);
+      } catch (e) {
+        console.error("Index injection error:", e);
+        res.sendFile(path.join(distPath, 'index.html'));
+      }
     });
   }
 
