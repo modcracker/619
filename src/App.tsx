@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import Hero from "./components/Hero";
 import HistorySection from "./components/HistorySection";
 import NeighborhoodGrid from "./components/NeighborhoodGrid";
@@ -267,6 +268,7 @@ export default function App() {
         </div>
       )}
       <BuyDomainFloatingBadge currentPath={currentPath} />
+      <Analytics />
     </>
   );
 }
