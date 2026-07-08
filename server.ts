@@ -4,12 +4,30 @@ import fs from "fs";
 import { createServer as createViteServer } from "vite";
 import { LOCATIONS } from "./src/lib/locations";
 import { getSEOData } from "./src/lib/seo";
+import React from "react";
+import { renderToString } from "react-dom/server";
+import App from "./src/App";
 
 // Bulletproof search engine index booster helper (Inject static tags, titles, desc, schema on server-load)
 function injectMetadata(html: string, urlPath: string): string {
   const seo = getSEOData(urlPath);
   let modified = html;
   
+  // Render the React application to static HTML on the server
+  let appHtml = "";
+  try {
+    appHtml = renderToString(React.createElement(App, { initialPath: urlPath }));
+  } catch (err) {
+    console.error("SSR rendering error for path:", urlPath, err);
+  }
+
+  // Inject the rendered React markup into the #root div
+  if (modified.includes('<div id="root"></div>')) {
+    modified = modified.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
+  } else if (/<div\s+id="root"[^>]*><\/div>/i.test(modified)) {
+    modified = modified.replace(/<div\s+id="root"[^>]*><\/div>/i, `<div id="root">${appHtml}</div>`);
+  }
+
   // Replace title safely
   if (/<title>[^]*?<\/title>/i.test(modified)) {
     modified = modified.replace(/<title>[^]*?<\/title>/i, `<title>${seo.title}</title>`);

@@ -12,13 +12,24 @@ import { LOCATIONS } from "./lib/locations";
 import { getSEOData } from "./lib/seo";
 import { Anchor, ArrowUp, ShieldAlert } from "lucide-react";
 
-export default function App() {
-  const [currentPath, setCurrentPath] = useState(window.location.pathname);
+interface AppProps {
+  initialPath?: string;
+}
+
+export default function App({ initialPath }: AppProps = {}) {
+  const [currentPath, setCurrentPath] = useState(() => {
+    if (typeof window !== "undefined") {
+      return window.location.pathname;
+    }
+    return initialPath || "/";
+  });
   const seo = getSEOData(currentPath);
 
   // Custom navigation handler to process spa client routing
   const onNavigate = (path: string) => {
-    window.history.pushState(null, "", path);
+    if (typeof window !== "undefined") {
+      window.history.pushState(null, "", path);
+    }
     setCurrentPath(path);
   };
 
