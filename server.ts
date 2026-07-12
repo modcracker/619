@@ -16,7 +16,8 @@ function injectMetadata(html: string, urlPath: string): string {
   // Render the React application to static HTML on the server
   let appHtml = "";
   try {
-    appHtml = renderToString(React.createElement(App, { initialPath: urlPath }));
+    const cleanPath = urlPath.split("?")[0].split("#")[0];
+    appHtml = renderToString(React.createElement(App, { initialPath: cleanPath }));
   } catch (err) {
     console.error("SSR rendering error for path:", urlPath, err);
   }
@@ -77,8 +78,8 @@ function injectMetadata(html: string, urlPath: string): string {
     modified = modified.replace(/<\/head>/i, `  <meta property="og:url" content="${seo.canonicalUrl}" />\n</head>`);
   }
   
-  // Inject JSON-LD Schema block right before the closing head
-  const schemaScript = `  <script id="jsonld-schema" type="application/ld+json">\n  ${JSON.stringify(seo.schema, null, 2)}\n  </script>\n</head>`;
+  // Inject JSON-LD Schema block and initial path state right before the closing head
+  const schemaScript = `  <script id="jsonld-schema" type="application/ld+json">\n  ${JSON.stringify(seo.schema, null, 2)}\n  </script>\n  <script>window.__INITIAL_PATH__ = ${JSON.stringify(urlPath.split("?")[0].split("#")[0])};</script>\n</head>`;
   modified = modified.replace(/<\/head>/i, schemaScript);
   
   return modified;
@@ -144,7 +145,7 @@ ${urlsXml}
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({
       server: { middlewareMode: true },
-      appType: "spa",
+      appType: "custom",
     });
     app.use(vite.middlewares);
 

@@ -45,6 +45,7 @@ export default function Hero() {
         <div className="hidden sm:flex space-x-8 text-xs uppercase tracking-widest font-medium text-warm-sand/70">
           <a href="#history" className="hover:text-burnt-coral transition-colors">History</a>
           <a href="#neighborhoods" className="hover:text-burnt-coral transition-colors">Neighborhoods</a>
+          <a href="#lookup" className="hover:text-burnt-coral transition-colors">Zip Lookup</a>
           <a href="#culture" className="hover:text-burnt-coral transition-colors">Culture</a>
           <a href="#famous" className="hover:text-burnt-coral transition-colors">Icons</a>
           <a href="#faq" className="hover:text-burnt-coral transition-colors">FAQ</a>

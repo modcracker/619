@@ -67,7 +67,8 @@ export default function NeighborhoodGrid({ onNavigate }: { onNavigate: (path: st
                       <h3 className="font-display text-2xl uppercase tracking-wide group-hover:text-warm-sand transition-colors">
                         {n.name}
                       </h3>
-                      <button
+                      <a
+                        href={`/${n.id}`}
                         onClick={(e) => {
                           e.preventDefault();
                           window.scrollTo({ top: 0, behavior: "instant" });
@@ -76,7 +77,7 @@ export default function NeighborhoodGrid({ onNavigate }: { onNavigate: (path: st
                         className="text-[9px] uppercase tracking-widest text-[#E05C2A] text-left hover:underline font-bold mt-1 cursor-pointer transition-colors hover:text-burnt-coral flex items-center"
                       >
                         Explore Authority Page • For Sale →
-                      </button>
+                      </a>
                     </div>
                     <MapPin className="h-4 w-4 text-burnt-coral/40 group-hover:text-burnt-coral transition-colors mt-1.5" />
                   </div>

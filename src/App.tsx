@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Hero from "./components/Hero";
 import HistorySection from "./components/HistorySection";
 import NeighborhoodGrid from "./components/NeighborhoodGrid";
+import LookupTool from "./components/LookupTool";
 import CultureSection from "./components/CultureSection";
 import FamousSection from "./components/FamousSection";
 import FAQSection from "./components/FAQSection";
@@ -18,25 +19,50 @@ interface AppProps {
 
 export default function App({ initialPath }: AppProps = {}) {
   const [currentPath, setCurrentPath] = useState(() => {
+    let rawPath = "/";
     if (typeof window !== "undefined") {
-      return window.location.pathname;
+      rawPath = (window as any).__INITIAL_PATH__ || window.location.pathname || "/";
+    } else {
+      rawPath = initialPath || "/";
     }
-    return initialPath || "/";
+    // Normalize trailing slash
+    if (rawPath !== "/" && rawPath.endsWith("/")) {
+      rawPath = rawPath.slice(0, -1);
+    }
+    return rawPath;
   });
   const seo = getSEOData(currentPath);
 
   // Custom navigation handler to process spa client routing
   const onNavigate = (path: string) => {
-    if (typeof window !== "undefined") {
-      window.history.pushState(null, "", path);
+    let clean = path;
+    if (clean !== "/" && clean.endsWith("/")) {
+      clean = clean.slice(0, -1);
     }
-    setCurrentPath(path);
+    if (typeof window !== "undefined") {
+      window.history.pushState(null, "", clean);
+    }
+    setCurrentPath(clean);
   };
 
-  // Synchronize path back state
+  // Synchronize path back state and actual load path
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      let actualPath = window.location.pathname;
+      if (actualPath !== "/" && actualPath.endsWith("/")) {
+        actualPath = actualPath.slice(0, -1);
+      }
+      if (actualPath !== currentPath) {
+        setCurrentPath(actualPath);
+      }
+    }
+
     const handlePopState = () => {
-      setCurrentPath(window.location.pathname);
+      let p = window.location.pathname;
+      if (p !== "/" && p.endsWith("/")) {
+        p = p.slice(0, -1);
+      }
+      setCurrentPath(p);
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
@@ -138,6 +164,9 @@ export default function App({ initialPath }: AppProps = {}) {
         {/* 3. Interactive Neighborhood CSS Grid (15+ items) */}
         <NeighborhoodGrid onNavigate={onNavigate} />
 
+        {/* 3.5 Dynamic Search and Zip Directory Lookup Tool */}
+        <LookupTool />
+
         {/* 4. Culture section detailing slang & tattoos */}
         <CultureSection />
 
@@ -200,6 +229,7 @@ export default function App({ initialPath }: AppProps = {}) {
           <div className="flex space-x-6">
             <a href="#history" className="hover:text-burnt-coral transition-colors">History</a>
             <a href="#neighborhoods" className="hover:text-burnt-coral transition-colors">Neighborhoods</a>
+            <a href="#lookup" className="hover:text-burnt-coral transition-colors">Zip Lookup</a>
             <a href="#culture" className="hover:text-burnt-coral transition-colors">Slang</a>
             <a href="#faq" className="hover:text-burnt-coral transition-colors">FAQ</a>
             <a href="https://www.godaddy.com/domainsearch/find?domainToCheck=619.me" target="_blank" rel="noopener noreferrer" className="hover:text-burnt-coral transition-colors">Acquire Asset</a>

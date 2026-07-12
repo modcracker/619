@@ -82,10 +82,10 @@ export function getSEOData(path: string): SEOData {
 
   // Home Page Defaults
   return {
-    title: "619 — San Diego's Area Code, History & Identity | 619.me",
-    description: "Everything about 619: San Diego's area code history since 1984, neighborhoods, local culture, and why 619 is more than just a number. 619.me domain available.",
+    title: "619 Area Code: Complete Map, Cities, ZIP Codes & San Diego History | 619.me",
+    description: "Get the complete directory of cities and ZIP codes in San Diego's historic 619 area code. Search the interactive lookup tool, explore regional maps, and learn about local 619 culture and history.",
     canonicalUrl: baseUrl,
-    keywords: "619 area code, San Diego area code, 619 San Diego, San Diego neighborhoods, 619 history, Coronado real estate, Chula Vista, La Mesa, Downtown Gaslamp startup",
+    keywords: "619 area code, San Diego area code, area code 619 location, cities in 619 area code, 619 area code map, 619 zip codes, san diego zip codes, 619 history, Chula Vista, Coronado real estate, La Mesa, El Cajon",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebSite",

@@ -16,13 +16,17 @@ export default function LocationPage({ slug, onNavigate }: LocationPageProps) {
         <AlertCircle className="h-12 w-12 text-burnt-coral mb-4 animate-bounce" />
         <h1 className="font-display text-3xl uppercase tracking-widest text-burnt-coral mb-2">Location Not Found</h1>
         <p className="text-sm text-warm-sand/60 mb-6 max-w-md">The requested 619 regional domain page is not active or has been consolidated.</p>
-        <button 
-          onClick={() => onNavigate("/")}
-          className="px-6 py-3 bg-burnt-coral text-navy-night rounded font-bold uppercase tracking-widest text-xs flex items-center space-x-2 transition-all hover:bg-burnt-coral/90"
+        <a 
+          href="/"
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate("/");
+          }}
+          className="px-6 py-3 bg-burnt-coral text-navy-night rounded font-bold uppercase tracking-widest text-xs flex items-center space-x-2 transition-all hover:bg-burnt-coral/90 inline-flex"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Return to 619 Hub</span>
-        </button>
+        </a>
       </div>
     );
   }
@@ -36,8 +40,10 @@ export default function LocationPage({ slug, onNavigate }: LocationPageProps) {
       {/* Dynamic SEO Header */}
       <header className="sticky top-0 z-50 bg-[#061426]/90 backdrop-blur border-b border-burnt-coral/15 px-6 py-4">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <button 
-            onClick={() => {
+          <a 
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
               window.scrollTo({ top: 0, behavior: "instant" });
               onNavigate("/");
             }}
@@ -45,7 +51,7 @@ export default function LocationPage({ slug, onNavigate }: LocationPageProps) {
           >
             <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
             <span>Back to 619 Core</span>
-          </button>
+          </a>
 
           <div className="flex items-center space-x-2">
             <span className="h-2 w-2 rounded-full bg-burnt-coral animate-ping" />
@@ -245,9 +251,11 @@ export default function LocationPage({ slug, onNavigate }: LocationPageProps) {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {otherLocations.map((other) => (
-              <button
+              <a
                 key={other.slug}
-                onClick={() => {
+                href={`/${other.slug}`}
+                onClick={(e) => {
+                  e.preventDefault();
                   window.scrollTo({ top: 0, behavior: "instant" });
                   onNavigate(`/${other.slug}`);
                 }}
@@ -268,7 +276,7 @@ export default function LocationPage({ slug, onNavigate }: LocationPageProps) {
                   <span>Explore Sector</span>
                   <span className="font-mono">→</span>
                 </div>
-              </button>
+              </a>
             ))}
           </div>
         </FadeInSection>
@@ -294,7 +302,16 @@ export default function LocationPage({ slug, onNavigate }: LocationPageProps) {
         <div className="max-w-4xl mx-auto mt-6 pt-6 border-t border-burnt-coral/5 flex flex-col md:flex-row justify-between gap-4 text-[9px] uppercase tracking-widest text-warm-sand/35 font-mono">
           <p>© {new Date().getFullYear()} 619.ME • <a href="https://feelize.com/start" target="_blank" rel="noopener noreferrer" className="underline decoration-burnt-coral/30 hover:decoration-burnt-coral hover:text-burnt-coral">Design by Feelize</a></p>
           <div className="flex space-x-4">
-            <button onClick={() => onNavigate("/")} className="hover:text-burnt-coral transition-colors">Main Hub</button>
+            <a 
+              href="/" 
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate("/");
+              }} 
+              className="hover:text-burnt-coral transition-colors"
+            >
+              Main Hub
+            </a>
             <a href="https://www.godaddy.com/domainsearch/find?domainToCheck=619.me" target="_blank" rel="noopener noreferrer" className="hover:text-burnt-coral transition-all">GoDaddy Portal</a>
           </div>
         </div>
