@@ -8,27 +8,16 @@ export interface SEOData {
 }
 
 import { LOCATIONS } from "./locations";
+import { FAQS } from "./content";
 
 // Canonical origin. The site is served on the www subdomain, so every
 // canonical URL, sitemap entry and structured-data node points at www.619.me.
 export const baseUrl = "https://www.619.me";
 const defaultOgImage = `${baseUrl}/og-image.png`;
 
-// Standard FAQ entries on the homepage for mapping
-const HOME_FAQS = [
-  {
-    q: "When did the 619 area code start in San Diego?",
-    a: "The 619 area code officially split from the original 714 area code on November 5, 1984. It initially covered almost all of San Diego County plus parts of Imperial County."
-  },
-  {
-    q: "Why is the 619 numeric domain so valuable?",
-    a: "Short 3-digit numeric brands represent authentic local authority and cultural heritage. It stands out instantly in search rankings for Chula Vista, Coronado, and Downtown businesses."
-  },
-  {
-    q: "Are the 619 location landing pages for sale?",
-    a: "Yes! By acquiring 619.me, you assume complete ownership of all localized landing channels, allowing you to route high-intent local clients directly."
-  }
-];
+// The homepage FAQ structured data mirrors the questions rendered by the
+// FAQ section (content.ts FAQS) so the rich result matches the visible page.
+const HOME_FAQS = FAQS.map((faq) => ({ q: faq.question, a: faq.answer }));
 
 export function getSEOData(path: string): SEOData {
   const cleanPath = path.split("?")[0].split("#")[0].replace(/^\//, "");
