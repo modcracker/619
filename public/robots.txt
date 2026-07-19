@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://619.me/sitemap.xml
+
+Sitemap: https://www.619.me/sitemap.xml

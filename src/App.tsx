@@ -120,6 +120,21 @@ export default function App({ initialPath }: AppProps = {}) {
     let ogUrl = document.querySelector('meta[property="og:url"]');
     if (ogUrl) ogUrl.setAttribute("content", seo.canonicalUrl);
 
+    // Keep the social share image + Twitter card in sync with the active route
+    const upsertMeta = (selector: string, attr: string, key: string, content: string) => {
+      let elem = document.querySelector(selector);
+      if (!elem) {
+        elem = document.createElement("meta");
+        elem.setAttribute(attr, key);
+        document.head.appendChild(elem);
+      }
+      elem.setAttribute("content", content);
+    };
+    upsertMeta('meta[property="og:image"]', "property", "og:image", seo.ogImage);
+    upsertMeta('meta[name="twitter:title"]', "name", "twitter:title", seo.title);
+    upsertMeta('meta[name="twitter:description"]', "name", "twitter:description", seo.description);
+    upsertMeta('meta[name="twitter:image"]', "name", "twitter:image", seo.ogImage);
+
   }, [currentPath]);
 
   useEffect(() => {
@@ -129,6 +144,15 @@ export default function App({ initialPath }: AppProps = {}) {
       { property: "og:locale", content: "en_US" },
       { property: "og:type", content: "website" }
     ];
+
+    // Ensure a Twitter card type is always present for rich link previews
+    let twitterCard = document.querySelector('meta[name="twitter:card"]');
+    if (!twitterCard) {
+      twitterCard = document.createElement("meta");
+      twitterCard.setAttribute("name", "twitter:card");
+      document.head.appendChild(twitterCard);
+    }
+    twitterCard.setAttribute("content", "summary_large_image");
 
     ogTags.forEach((tagDef) => {
       let elem = document.querySelector(`meta[property="${tagDef.property}"]`);

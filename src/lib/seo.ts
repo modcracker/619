@@ -3,12 +3,16 @@ export interface SEOData {
   description: string;
   canonicalUrl: string;
   keywords: string;
+  ogImage: string;
   schema: Record<string, any>;
 }
 
 import { LOCATIONS } from "./locations";
 
-const baseUrl = "https://619.me";
+// Canonical origin. The site is served on the www subdomain, so every
+// canonical URL, sitemap entry and structured-data node points at www.619.me.
+export const baseUrl = "https://www.619.me";
+const defaultOgImage = `${baseUrl}/og-image.png`;
 
 // Standard FAQ entries on the homepage for mapping
 const HOME_FAQS = [
@@ -37,6 +41,7 @@ export function getSEOData(path: string): SEOData {
       description: location.metaDescription,
       canonicalUrl: canonical,
       keywords: `${location.localKeywords.join(", ")}, 619 area code, ${location.name} business, San Diego numeric brand`,
+      ogImage: `${baseUrl}${location.image}`,
       schema: {
         "@context": "https://schema.org",
         "@type": "WebPage",
@@ -84,8 +89,9 @@ export function getSEOData(path: string): SEOData {
   return {
     title: "619 Area Code: Complete Map, Cities, ZIP Codes & San Diego History | 619.me",
     description: "Get the complete directory of cities and ZIP codes in San Diego's historic 619 area code. Search the interactive lookup tool, explore regional maps, and learn about local 619 culture and history.",
-    canonicalUrl: baseUrl,
+    canonicalUrl: `${baseUrl}/`,
     keywords: "619 area code, San Diego area code, area code 619 location, cities in 619 area code, 619 area code map, 619 zip codes, san diego zip codes, 619 history, Chula Vista, Coronado real estate, La Mesa, El Cajon",
+    ogImage: defaultOgImage,
     schema: {
       "@context": "https://schema.org",
       "@type": "WebSite",
@@ -94,7 +100,7 @@ export function getSEOData(path: string): SEOData {
       "description": "Everything about 619: San Diego's area code history since 1984, neighborhoods, local culture, and why 619 is more than just a number.",
       "potentialAction": {
         "@type": "SearchAction",
-        "target": "https://619.me/?s={search_term_string}",
+        "target": `${baseUrl}/?s={search_term_string}`,
         "query-input": "required name=search_term_string"
       },
       "mainEntity": {

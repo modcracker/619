@@ -37,6 +37,8 @@ export default function HistorySection() {
                   src="/coronado-beach.jpg" 
                   alt="Historic Coronado Beach sunset in San Diego 619 area" 
                   className="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-105"
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-navy-night via-transparent to-transparent opacity-60" />

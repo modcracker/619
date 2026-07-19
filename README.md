@@ -57,7 +57,7 @@ This app is optimized for zero-config static hosting:
 To capture target Google rankings and maximize the sale value of the domain, carry out this hyper-local backlinks strategy:
 
 1. **Submit to Google Search Console:**  
-   Once the site is live, verify ownership in Google Search Console and submit your sitemap: `https://619.me/sitemap.xml`. This prompts Google to crawl and index the custom FAQ and Location JSON-LD structures immediately.
+   Once the site is live, verify ownership in Google Search Console and submit your sitemap: `https://www.619.me/sitemap.xml` (the site canonicalizes to the **www** host, and the apex `619.me` 301-redirects to it). This prompts Google to crawl and index the custom FAQ and Location JSON-LD structures immediately.
 
 2. **Engage with Local San Diego Subreddits:**  
    Post the finished URL on [r/sandiego](https://www.reddit.com/r/sandiego/) and related San Diego subreddits. Present it as a "love letter to the original 619" and a free local neighborhood/history guide. Local residents and transplants love sharing interactive resources that call out their home blocks (e.g. Barrio Logan, Chula Vista, La Mesa).

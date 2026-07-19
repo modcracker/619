@@ -52,6 +52,8 @@ export default function CultureSection() {
                 src="/gaslamp-quarter.jpg" 
                 alt="Historic Gaslamp Quarter archway banner San Diego 619" 
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-navy-night via-transparent to-transparent opacity-70" />
