@@ -3,10 +3,15 @@ import path from "path";
 import fs from "fs";
 import { createServer as createViteServer } from "vite";
 import { LOCATIONS } from "./src/lib/locations";
-import { getSEOData } from "./src/lib/seo";
+import { getSEOData, baseUrl } from "./src/lib/seo";
 import React from "react";
 import { renderToString } from "react-dom/server";
 import App from "./src/App";
+
+// Canonical host configuration. The site lives on the www subdomain, so the
+// apex (619.me) is treated as a redirect source, not the canonical origin.
+const CANONICAL_HOST = "www.619.me";
+const APEX_HOST = "619.me";
 
 // Bulletproof search engine index booster helper (Inject static tags, titles, desc, schema on server-load)
 function injectMetadata(html: string, urlPath: string): string {
@@ -77,6 +82,26 @@ function injectMetadata(html: string, urlPath: string): string {
   } else {
     modified = modified.replace(/<\/head>/i, `  <meta property="og:url" content="${seo.canonicalUrl}" />\n</head>`);
   }
+
+  // Replace OpenGraph image with an absolute URL (crawlers require absolute paths)
+  if (/<meta\s+property="og:image"\s+content="[^]*?"\s*\/?>/i.test(modified)) {
+    modified = modified.replace(/<meta\s+property="og:image"\s+content="[^]*?"\s*\/?>/i, `<meta property="og:image" content="${seo.ogImage}" />`);
+  } else {
+    modified = modified.replace(/<\/head>/i, `  <meta property="og:image" content="${seo.ogImage}" />\n</head>`);
+  }
+
+  // Replace Twitter card tags safely
+  const setTwitterTag = (name: string, content: string) => {
+    const re = new RegExp(`<meta\\s+name="${name}"\\s+content="[^]*?"\\s*/?>`, "i");
+    if (re.test(modified)) {
+      modified = modified.replace(re, `<meta name="${name}" content="${content}" />`);
+    } else {
+      modified = modified.replace(/<\/head>/i, `  <meta name="${name}" content="${content}" />\n</head>`);
+    }
+  };
+  setTwitterTag("twitter:title", seo.title);
+  setTwitterTag("twitter:description", seo.description);
+  setTwitterTag("twitter:image", seo.ogImage);
   
   // Inject JSON-LD Schema block and initial path state right before the closing head
   const schemaScript = `  <script id="jsonld-schema" type="application/ld+json">\n  ${JSON.stringify(seo.schema, null, 2)}\n  </script>\n  <script>window.__INITIAL_PATH__ = ${JSON.stringify(urlPath.split("?")[0].split("#")[0])};</script>\n</head>`;
@@ -92,15 +117,22 @@ async function startServer() {
   // Trust proxy so Express correctly detects original protocol/security on cloud environments
   app.set("trust proxy", true);
 
-  // Canonical Host and Protocol Redirection for Production SEO
+  // Canonical Host and Protocol Redirection for Production SEO.
+  // The canonical origin is https://www.619.me, so the bare apex is 301'd to
+  // www and any plain-http request on the production hosts is upgraded to https.
   app.use((req, res, next) => {
-    const host = req.headers.host || "";
-    const isWww = host.startsWith("www.619.me");
+    const host = (req.headers.host || "").toLowerCase();
+    const hostname = host.split(":")[0];
     const isHttp = req.protocol === "http" || req.headers["x-forwarded-proto"] === "http";
 
-    if (isWww || (host === "619.me" && isHttp)) {
-      // Redirect 301 to the secure non-www canonical domain
-      return res.redirect(301, `https://619.me${req.originalUrl}`);
+    // Only enforce canonicalization on the production hosts; leave localhost/dev alone.
+    if (hostname === APEX_HOST) {
+      // Apex (non-www) -> canonical www, always over https.
+      return res.redirect(301, `https://${CANONICAL_HOST}${req.originalUrl}`);
+    }
+    if (hostname === CANONICAL_HOST && isHttp) {
+      // Upgrade http -> https on the canonical host.
+      return res.redirect(301, `https://${CANONICAL_HOST}${req.originalUrl}`);
     }
     next();
   });
@@ -114,7 +146,7 @@ async function startServer() {
     const urlsXml = Object.keys(LOCATIONS)
       .map((slug) => {
         return `  <url>
-    <loc>https://619.me/${slug}</loc>
+    <loc>${baseUrl}/${slug}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
@@ -125,7 +157,7 @@ async function startServer() {
     const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://619.me/</loc>
+    <loc>${baseUrl}/</loc>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
@@ -138,7 +170,7 @@ ${urlsXml}
   // Web Crawler SEO: Dynamic robots.txt route
   app.get("/robots.txt", (req, res) => {
     res.header("Content-Type", "text/plain");
-    res.send(`User-agent: *\nAllow: /\nSitemap: https://619.me/sitemap.xml`);
+    res.send(`User-agent: *\nAllow: /\nSitemap: ${baseUrl}/sitemap.xml`);
   });
 
   // Vite middleware for development

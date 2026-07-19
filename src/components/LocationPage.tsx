@@ -118,8 +118,10 @@ export default function LocationPage({ slug, onNavigate }: LocationPageProps) {
               <div className="rounded overflow-hidden border border-burnt-coral/10 mb-6 group relative h-44 shadow-lg">
                 <img 
                   src={data.image} 
-                  alt={`${data.name} landscape graphic`} 
+                  alt={`${data.name} in San Diego's 619 area code`} 
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-navy-night via-transparent to-transparent opacity-60" />

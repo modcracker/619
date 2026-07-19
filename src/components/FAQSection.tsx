@@ -5,33 +5,11 @@ import { HelpCircle, ChevronRight } from "lucide-react";
 
 export default function FAQSection() {
   
-  // Inject SEO JSON-LD FAQ Schema dynamically on mount
+  // The FAQ structured data lives in the document head (see lib/seo.ts) and
+  // mirrors the questions rendered below, so we only inject the geo Place
+  // schema here to add local search signals.
   useEffect(() => {
-    // Check if script already exists to prevent duplicate injection
-    const existingScript = document.getElementById("619-faq-schema");
-    if (!existingScript) {
-      const script = document.createElement("script");
-      script.id = "619-faq-schema";
-      script.type = "application/ld+json";
-      
-      const schemaData = {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": FAQS.map((item) => ({
-          "@type": "Question",
-          "name": item.question,
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": item.answer
-          }
-        }))
-      };
-
-      script.innerHTML = JSON.stringify(schemaData);
-      document.head.appendChild(script);
-    }
-
-    // Inject geographical Location schema as well for geo-signals
+    // Inject geographical Location schema for geo-signals
     const existingGeoScript = document.getElementById("619-geo-schema");
     if (!existingGeoScript) {
       const geoScript = document.createElement("script");

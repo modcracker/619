@@ -129,6 +129,22 @@ export const FAQS: FAQItem[] = [
   {
     question: "Why do San Diegans feel so passionate about the 619 area code?",
     answer: "San Diegans embrace the 619 area code as a powerful element of cultural identity. Pop-culture references, custom merchandise, street art in Barrio Logan, and local legends like pro wrestler Rey Mysterio have elevated '619' from a utility phone routing number to an enduring symbol of coastal pride, neighborhood connection, and local street credibility."
+  },
+  {
+    question: "Where is the 619 area code located and what state is it in?",
+    answer: "The 619 area code is located in Southern California, in the United States. It covers the metropolitan core of San Diego County — including the city of San Diego, the South Bay, and East County communities — right along the Pacific coast near the U.S.–Mexico border."
+  },
+  {
+    question: "What time zone is the 619 area code in?",
+    answer: "The 619 area code is in the Pacific Time Zone (PT). Like the rest of California, the region observes Pacific Daylight Time (UTC−7) from spring to fall and Pacific Standard Time (UTC−8) in the winter."
+  },
+  {
+    question: "Is 619 a scam area code, and why am I getting spam calls from it?",
+    answer: "No — 619 is a legitimate, long-established San Diego area code, not a scam code. However, scammers sometimes 'spoof' local 619 numbers so their calls look familiar and are more likely to be answered. If you receive an unexpected 619 call, don't share personal or financial information, let unknown numbers go to voicemail, and block or report persistent spam callers through your phone's tools or the FTC at reportfraud.ftc.gov."
+  },
+  {
+    question: "How do I call a 619 number from outside the United States?",
+    answer: "To call a 619 number from abroad, dial your country's international exit code, then the U.S. country code 1, then 619, followed by the 7-digit local number (for example, from the UK: 00 1 619 XXX XXXX). Within the U.S. and Canada, simply dial 1-619 plus the local number."
   }
 ];
 
